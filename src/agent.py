@@ -109,11 +109,16 @@ async def entrypoint(ctx: JobContext) -> None:
     print(f"\n  >> {describe(settings)}\n")
 
     vad = ctx.proc.userdata["vad"]
-    stt = providers.build_stt(settings)
+    stt = providers.build_stt(settings, streaming=settings.stream_stt)
     if not settings.stream_stt:
-        stt = slow_mode.batch_stt(stt, vad)  # CHALLENGE 01/02
+        stt = slow_mode.batch_stt(stt, vad)  # CHALLENGE 01/02: VAD waits for silence, then one upload
+
+    # CHALLENGE 02: with streaming Flux, the STT itself decides when your turn is over
+    # (it listens to your words, not only the silence). Otherwise VAD's silence timer decides.
+    turn_detection = "stt" if providers.stt_does_turn_detection(settings, settings.stream_stt) else "vad"
 
     session = AgentSession(
+        turn_detection=turn_detection,
         vad=vad,  # "is someone speaking right now?" - runs locally, ~1 ms per 30 ms of audio
         stt=stt,
         llm=providers.build_llm(settings),

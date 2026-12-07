@@ -126,7 +126,8 @@ async def check_providers() -> None:
         if audio is not None:
             try:
                 t0 = time.perf_counter()
-                stt = providers.build_stt(s)
+                # Flux only streams, so we check the key with Deepgram's batch model (same key).
+                stt = providers.build_stt(s, streaming=False)
                 event = await stt.recognize(audio)
                 heard = event.alternatives[0].text if event.alternatives else ""
                 report(

@@ -59,13 +59,23 @@ def _check_choice(kind: str, name: str, choices: tuple[str, ...]) -> None:
         raise SetupError(f"{kind}_PROVIDER={name!r} is not supported. Pick one of: {choices}")
 
 
-def build_stt(s: Settings):
+def build_stt(s: Settings, streaming: bool = True):
+    """Deepgram Flux is the default: a streaming model built for voice agents that also decides
+    when you have finished your turn. Flux is streaming-only, so the slow (batch) lesson uses
+    Deepgram's nova-3 batch endpoint with the same key."""
     _check_choice("STT", s.stt_provider, STT_CHOICES)
     key = require_key(s.stt_provider)
     if s.stt_provider == "sarvam":
         # saaras understands Indian English and Hinglish well
         return sarvam.STT(language="en-IN", api_key=key)
+    if streaming:
+        return deepgram.STTv2(model="flux-general-en", api_key=key, eot_threshold=0.7)
     return deepgram.STT(model="nova-3", language="en-IN", api_key=key)
+
+
+def stt_does_turn_detection(s: Settings, streaming: bool) -> bool:
+    """Flux tells us when the user's turn is over (from the words AND the pause)."""
+    return s.stt_provider == "deepgram" and streaming
 
 
 def build_llm(s: Settings):

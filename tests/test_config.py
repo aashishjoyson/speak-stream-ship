@@ -30,7 +30,7 @@ def test_flags_accept_human_words(monkeypatch):
 
 def test_env_example_inline_comments_are_ignored():
     values = dotenv_values(Path(config.ROOT) / ".env.example")
-    assert values["STT_PROVIDER"] == "sarvam"
+    assert values["STT_PROVIDER"] == "deepgram"
     assert values["TTS_PROVIDER"] == "sarvam"
     assert values["FAQ_LOOKUP_DELAY"] == "1.5"
     assert values["STREAM_STT"] == "false"

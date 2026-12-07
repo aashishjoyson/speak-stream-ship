@@ -54,9 +54,10 @@ Open `.env` in your editor and paste keys **without quotes or spaces**.
 |-----|------------------|-----------|-------|
 | Brain (LLM) | **Gemini** `GOOGLE_API_KEY` | [aistudio.google.com/apikey](https://aistudio.google.com/apikey) → *Create API key* | yes, Google login, no card |
 | Brain (backup) | **Groq** `GROQ_API_KEY` | [console.groq.com/keys](https://console.groq.com/keys) | yes, no card, very fast |
-| Ears + mouth | **Sarvam** `SARVAM_API_KEY` | [dashboard.sarvam.ai](https://dashboard.sarvam.ai) → API keys | free signup credits |
+| Ears (STT) | **Deepgram Flux** `DEEPGRAM_API_KEY` | [console.deepgram.com](https://console.deepgram.com) → API Keys → Create | $200 free credit, no card |
+| Mouth (TTS) | **Sarvam** `SARVAM_API_KEY` | [dashboard.sarvam.ai](https://dashboard.sarvam.ai) → API keys | free signup credits |
 
-Optional swaps (only if you want to experiment): Deepgram (STT, $200 free credit), ElevenLabs,
+Optional swaps (only if you want to experiment): Sarvam for STT (`STT_PROVIDER=sarvam`), ElevenLabs,
 Cartesia, Murf (TTS free tiers). Change `STT_PROVIDER` / `TTS_PROVIDER` and add the key.
 
 > **Tip:** Gemini's free tier allows only a limited number of requests per minute and per day. If you see

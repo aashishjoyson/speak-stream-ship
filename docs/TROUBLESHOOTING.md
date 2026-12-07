@@ -44,7 +44,7 @@ Gemini's free tier has small per-minute and per-day limits.
 - Or wait a minute; per-minute limits reset quickly.
 
 ### 402 / credits exhausted / insufficient balance
-The provider's free credits ran out. Switch provider (e.g. `STT_PROVIDER=deepgram`, `TTS_PROVIDER=cartesia`)
+The provider's free credits ran out. Switch provider (e.g. `STT_PROVIDER=sarvam`, `TTS_PROVIDER=cartesia`)
 or create a new free account.
 
 ### 404 model not found

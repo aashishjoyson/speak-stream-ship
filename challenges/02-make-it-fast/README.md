@@ -29,8 +29,12 @@ to really see LLM and TTS streaming pay off.
   without it, `buffered_llm` collects everything first.
 - `STREAM_TTS` → `pipeline.py` `tts_node`: LiveKit's default node splits the text into sentences
   and streams each one over a WebSocket to the TTS provider.
-- `STREAM_STT` → [`agent.py`](../../src/agent.py) `entrypoint`: without it, the STT is wrapped in a
-  `StreamAdapter` (VAD waits for silence, then uploads the whole clip).
+- `STREAM_STT` → [`agent.py`](../../src/agent.py) `entrypoint`: without it, Deepgram's batch model (nova-3)
+  is wrapped in a `StreamAdapter`: VAD waits for silence, then uploads the whole clip. With it, audio streams
+  to **Deepgram Flux** over a WebSocket and words arrive while you are still speaking.
+- **Flux also decides when your turn is over** (`turn_detection="stt"`). It listens to *what* you said, not only
+  to the silence, so "I'd like a..." keeps waiting while "That's all, thanks." ends the turn at once. That is
+  why the **end-of-turn** column drops when you switch `STREAM_STT` on.
 - `PREEMPTIVE_GENERATION` → the LLM starts on your *interim* transcript before your turn is confirmed.
   If you keep talking, that draft is thrown away. It trades a few wasted tokens for speed.
 

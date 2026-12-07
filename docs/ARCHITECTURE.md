@@ -16,7 +16,7 @@ flowchart LR
     PUB -- "Opus audio, 20 ms packets, UDP" --> ROOM
     ROOM --> SUB
     subgraph Agent["Your agent (src/agent.py)"]
-        VAD[VAD<br/>silero, local] --> STT[STT<br/>Sarvam / Deepgram]
+        VAD[VAD<br/>silero, local] --> STT[STT<br/>Deepgram Flux / Sarvam]
         STT --> LLM[LLM<br/>Gemini / Groq]
         LLM <--> TOOLS[Tools<br/>lookup_faq, add_drink...]
         LLM --> TTS[TTS<br/>Sarvam / ElevenLabs / ...]
@@ -33,8 +33,8 @@ flowchart LR
 | 1 | Mic captures audio, browser encodes 20 ms **Opus** packets | browser | continuous |
 | 2 | Packets travel over **WebRTC (UDP)** to the LiveKit room | network | 20–80 ms |
 | 3 | The agent receives the frames, **VAD** marks speech start and end | agent (local CPU) | ~1 ms per frame |
-| 4 | **STT** streams partial transcripts while you speak | provider (WebSocket) | final ~100–300 ms after you stop |
-| 5 | **End of turn**: silence long enough → "the user is done" | agent | 300–600 ms |
+| 4 | **STT** (Deepgram Flux) streams partial transcripts while you speak | provider (WebSocket) | final ~100–300 ms after you stop |
+| 5 | **End of turn**: Flux reads the words + the pause → "the user is done" | provider / agent | 200–600 ms |
 | 6 | **LLM** gets system prompt + history + your text, streams tokens | provider (HTTPS stream) | TTFT 200–600 ms |
 | 6b | (maybe) the LLM asks for a **tool** → our code runs it → LLM again | agent + provider | +0.5–2 s |
 | 7 | Text is cut into sentences → **TTS** streams audio for sentence 1 | provider (WebSocket) | TTFB 150–400 ms |

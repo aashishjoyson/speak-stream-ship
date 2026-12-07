@@ -16,7 +16,8 @@ Or swap the whole provider: `TTS_PROVIDER=elevenlabs` (plus its key). Compare **
 ## Hindi / Hinglish
 1. In `src/providers.py`, change the Sarvam TTS `target_language_code` to `"hi-IN"`.
 2. Add to the prompt: *"Reply in Hinglish (Hindi in Latin script) when the user speaks Hindi."*
-3. Sarvam's STT already understands code-mixed speech.
+3. Switch the ears to Sarvam (`STT_PROVIDER=sarvam`), which understands code-mixed Hindi-English, or try
+   Deepgram's `flux-general-multi` model in `providers.py`.
 
 ## Interruptions (barge-in)
 Start talking while the agent is speaking: it stops. That is VAD + interruption handling in `AgentSession`.

@@ -57,3 +57,15 @@ def test_every_provider_builds(monkeypatch, stt, llm, tts):
     assert providers.build_stt(s) is not None
     assert providers.build_llm(s) is not None
     assert providers.build_tts(s) is not None
+
+
+def test_deepgram_streams_with_flux_and_batches_with_nova(monkeypatch):
+    from livekit.plugins import deepgram
+
+    monkeypatch.setenv("DEEPGRAM_API_KEY", "test-key")
+    s = settings(stt_provider="deepgram")
+    assert isinstance(providers.build_stt(s, streaming=True), deepgram.STTv2)
+    batch = providers.build_stt(s, streaming=False)
+    assert not isinstance(batch, deepgram.STTv2) and batch.capabilities.offline_recognize
+    assert providers.stt_does_turn_detection(s, True) and not providers.stt_does_turn_detection(s, False)
+    assert not providers.stt_does_turn_detection(settings(stt_provider="sarvam"), True)
