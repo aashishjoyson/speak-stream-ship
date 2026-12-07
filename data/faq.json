@@ -1,0 +1,53 @@
+{
+  "event": "VoiceHack 2026 - the AI Club's 24-hour voice agent hackathon",
+  "faqs": [
+    {
+      "question": "When does the hackathon start and end?",
+      "answer": "Check-in opens at 9 AM on Saturday the 20th. Hacking starts at 10 AM sharp and ends at 10 AM on Sunday, followed by demos until 1 PM."
+    },
+    {
+      "question": "Where is the venue?",
+      "answer": "Everything happens in the Innovation Lab on the fourth floor of the main block. Demos are in the seminar hall on the ground floor."
+    },
+    {
+      "question": "How big can a team be?",
+      "answer": "Teams can have two to four members. Solo hackers are welcome and can find a team at the team-matching session at 9:30 AM."
+    },
+    {
+      "question": "What are the prizes?",
+      "answer": "First place wins 50,000 rupees, second place 25,000, and third place 10,000. There is also a 5,000 rupee prize for the funniest voice agent."
+    },
+    {
+      "question": "Is food provided?",
+      "answer": "Yes. Breakfast, lunch, dinner, a midnight pizza drop, and unlimited coffee are all free for registered participants."
+    },
+    {
+      "question": "What is the wifi password?",
+      "answer": "Connect to the network called VoiceHack. The password is printed on the back of your ID badge."
+    },
+    {
+      "question": "How do I register?",
+      "answer": "Register on the AI Club website before the 15th. Registration is free, but seats are limited to 120 participants."
+    },
+    {
+      "question": "What should I bring?",
+      "answer": "Bring your laptop, charger, headphones with a mic, your college ID, and a sleeping bag if you plan to rest overnight."
+    },
+    {
+      "question": "Are API credits provided?",
+      "answer": "Yes. Every team gets free credits for speech and LLM APIs, handed out at check-in."
+    },
+    {
+      "question": "Who are the judges?",
+      "answer": "Judges are two faculty members from the AI department and three engineers from voice AI startups."
+    },
+    {
+      "question": "Can I start coding before the event?",
+      "answer": "You can set up tools and templates beforehand, but all project code must be written during the 24 hours."
+    },
+    {
+      "question": "Who do I contact for help?",
+      "answer": "Look for volunteers in orange t-shirts, or post in the hashtag help channel on the event Discord."
+    }
+  ]
+}

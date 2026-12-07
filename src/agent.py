@@ -1,0 +1,139 @@
+"""Speak, Stream, Ship - a real-time voice agent in one file.
+
+    you speak -> VAD -> STT (ears) -> LLM (brain) -> TTS (mouth) -> you hear it
+                 ^ "is someone talking?"        ^ may call tools (challenge 03)
+
+Run it (see README.md):
+    uv run src/agent.py console     talk in the terminal, no server needed
+    uv run src/agent.py dev         join rooms on your LiveKit server (open the web page)
+
+Everything you toggle during the workshop lives in .env, not here.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+import os
+import sys
+from pathlib import Path
+
+from livekit.agents import (
+    AgentServer,
+    AgentSession,
+    JobContext,
+    JobProcess,
+    RunContext,
+    cli,
+    function_tool,
+)
+from livekit.plugins import silero
+
+import providers
+import slow_mode
+from config import ROOT, describe, load_settings
+from latency import LatencyTracker
+from pipeline import PipelineAgent
+from tools.faq import search_faq
+
+if sys.platform == "win32":  # emojis and colours in the Windows terminal
+    sys.stdout.reconfigure(encoding="utf-8")
+    os.system("")
+
+log = logging.getLogger("agent")
+PROMPTS = Path(__file__).parent / "prompts"
+
+
+# ---------------------------------------------------------------------------------------
+# CHALLENGE 03: a tool the LLM can call. The docstring IS the instruction manual the LLM
+# reads: LiveKit turns the name, docstring and type hints into a JSON schema for the model.
+# ---------------------------------------------------------------------------------------
+@function_tool
+async def lookup_faq(context: RunContext, question: str) -> str:
+    """Look up official facts about the VoiceHack 2026 hackathon: dates, timings, venue,
+    team size, prizes, food, wifi, registration, what to bring, judges, rules, help.
+
+    Args:
+        question: the user's question, in their own words
+    """
+    # Pretend this is a slow database / API call so the filler in challenge 04 has a job.
+    await asyncio.sleep(float(os.getenv("FAQ_LOOKUP_DELAY", "1.5")))
+    answer = search_faq(question)
+    log.info("lookup_faq(%r) -> %s", question, answer[:80])
+    return answer
+
+
+class Receptionist(PipelineAgent):
+    """The default persona. All the streaming / filler behaviour comes from PipelineAgent."""
+
+
+def build_agent(settings) -> PipelineAgent:
+    if settings.persona == "barista":
+        from barista import Barista
+
+        return Barista(instructions=(PROMPTS / "barista.md").read_text("utf-8"), settings=settings)
+
+    tools = [lookup_faq] if settings.enable_faq_tool else []
+    return Receptionist(
+        instructions=(PROMPTS / "receptionist.md").read_text("utf-8"),
+        settings=settings,
+        tools=tools,
+    )
+
+
+GREETINGS = {
+    "receptionist": "Greet the user in one short sentence as Echo from the AI Club "
+    "and ask how you can help with VoiceHack.",
+    "barista": "Greet the customer warmly as a Starbucks barista in one short sentence "
+    "and ask what you can get started for them.",
+}
+
+
+# ---------------------------------------------------------------------------------------
+# The server: LiveKit calls `entrypoint` once per room (one per conversation).
+# ---------------------------------------------------------------------------------------
+server = AgentServer()
+
+
+def prewarm(proc: JobProcess) -> None:
+    """Load the VAD model once per process, before any call arrives (saves ~1 s per call)."""
+    proc.userdata["vad"] = silero.VAD.load()
+
+
+server.setup_fnc = prewarm
+
+
+@server.rtc_session()
+async def entrypoint(ctx: JobContext) -> None:
+    settings = load_settings()
+    print(f"\n  >> {describe(settings)}\n")
+
+    vad = ctx.proc.userdata["vad"]
+    stt = providers.build_stt(settings)
+    if not settings.stream_stt:
+        stt = slow_mode.batch_stt(stt, vad)  # CHALLENGE 01/02
+
+    session = AgentSession(
+        vad=vad,  # "is someone speaking right now?" - runs locally, ~1 ms per 30 ms of audio
+        stt=stt,
+        llm=providers.build_llm(settings),
+        tts=providers.build_tts(settings),
+        # CHALLENGE 02: start thinking before we are 100% sure the user finished speaking
+        preemptive_generation=settings.preemptive_generation,
+    )
+
+    room = ctx.room if ctx.room and ctx.room.name else None
+    mode = "streaming" if settings.stream_llm and settings.stream_tts else "slow"
+    LatencyTracker(session, room, mode)
+
+    await session.start(agent=build_agent(settings), room=ctx.room)
+    await session.generate_reply(instructions=GREETINGS.get(settings.persona, GREETINGS["receptionist"]))
+
+
+if __name__ == "__main__":
+    os.chdir(ROOT)
+    try:
+        cli.run_app(server)
+    except providers.SetupError as err:
+        print(f"\n  Setup problem: {err}\n")
+        sys.exit(1)
