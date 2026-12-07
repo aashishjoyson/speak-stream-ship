@@ -1,0 +1,39 @@
+{
+  "cafe": "Starbucks (workshop edition)",
+  "currency": "INR",
+  "note": "Workshop practice menu. Prices are made up for this exercise.",
+  "sizes": {
+    "tall": { "label": "Tall (small)", "extra": 0 },
+    "grande": { "label": "Grande (medium)", "extra": 40 },
+    "venti": { "label": "Venti (large)", "extra": 70 }
+  },
+  "drinks": [
+    { "id": "caffe_latte", "name": "Caffe Latte", "category": "hot coffee", "price": 280, "description": "Espresso with steamed milk and a light layer of foam." },
+    { "id": "cappuccino", "name": "Cappuccino", "category": "hot coffee", "price": 270, "description": "Espresso under a deep, airy layer of milk foam." },
+    { "id": "caramel_macchiato", "name": "Caramel Macchiato", "category": "hot coffee", "price": 320, "description": "Vanilla, steamed milk, espresso and a caramel drizzle." },
+    { "id": "americano", "name": "Caffe Americano", "category": "hot coffee", "price": 230, "description": "Espresso topped with hot water. Strong and simple." },
+    { "id": "mocha", "name": "Caffe Mocha", "category": "hot coffee", "price": 310, "description": "Espresso, chocolate sauce and steamed milk." },
+    { "id": "cold_brew", "name": "Cold Brew", "category": "cold coffee", "price": 290, "description": "Coffee steeped cold for 20 hours. Smooth and bold." },
+    { "id": "java_chip_frappuccino", "name": "Java Chip Frappuccino", "category": "frappuccino", "price": 360, "description": "Coffee, chocolate chips and milk blended with ice." },
+    { "id": "caramel_frappuccino", "name": "Caramel Frappuccino", "category": "frappuccino", "price": 350, "description": "Coffee, caramel and milk blended with ice." },
+    { "id": "matcha_latte", "name": "Matcha Green Tea Latte", "category": "tea", "price": 300, "description": "Smooth matcha with steamed milk. No coffee." },
+    { "id": "masala_chai_latte", "name": "Masala Chai Latte", "category": "tea", "price": 250, "description": "Spiced black tea with steamed milk. No coffee." },
+    { "id": "hot_chocolate", "name": "Signature Hot Chocolate", "category": "no coffee", "price": 260, "description": "Rich chocolate with steamed milk and whipped cream." }
+  ],
+  "milks": {
+    "regular": { "label": "Regular milk", "extra": 0 },
+    "skim": { "label": "Skimmed milk", "extra": 0 },
+    "oat": { "label": "Oat milk", "extra": 60 },
+    "almond": { "label": "Almond milk", "extra": 60 },
+    "soy": { "label": "Soy milk", "extra": 50 }
+  },
+  "add_ons": {
+    "extra_shot": { "label": "Extra espresso shot", "extra": 50 },
+    "vanilla_syrup": { "label": "Vanilla syrup", "extra": 30 },
+    "caramel_syrup": { "label": "Caramel syrup", "extra": 30 },
+    "hazelnut_syrup": { "label": "Hazelnut syrup", "extra": 30 },
+    "whipped_cream": { "label": "Whipped cream", "extra": 30 },
+    "caramel_drizzle": { "label": "Caramel drizzle", "extra": 20 },
+    "chocolate_chips": { "label": "Chocolate chips", "extra": 40 }
+  }
+}
