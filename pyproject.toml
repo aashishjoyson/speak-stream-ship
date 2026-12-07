@@ -1,0 +1,33 @@
+[project]
+name = "speak-stream-ship"
+version = "1.0.0"
+description = "Workshop: build a real-time voice agent from scratch with LiveKit Agents"
+readme = "README.md"
+requires-python = ">=3.11,<3.14"
+license = { text = "MIT" }
+dependencies = [
+    "livekit-agents[silero,google,groq,sarvam,deepgram,elevenlabs,cartesia,murf]==1.9.1",
+    "livekit-api>=1.0",
+    "python-dotenv>=1.0",
+    "rapidfuzz>=3.9",
+    "aiohttp>=3.9",
+]
+
+[dependency-groups]
+dev = ["pytest>=8", "pytest-asyncio>=0.23", "ruff>=0.6"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.png binary
+web/vendor/** -diff linguist-vendored
+uv.lock -diff linguist-generated
