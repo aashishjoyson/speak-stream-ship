@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Speak, Stream, Ship</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='12' fill='%230f62fe'/></svg>" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="dot"></span> Speak, Stream, Ship</div>
+    <div class="status"><span id="state" class="pill">offline</span><span id="mode" class="pill ghost">-</span></div>
+  </header>
+
+  <main>
+    <section class="stage">
+      <div id="orb" class="orb"><div class="core"></div></div>
+      <p id="hint" class="hint">Click start, allow the microphone, and say hello.</p>
+      <div class="controls">
+        <button id="start" class="primary">Start talking</button>
+        <button id="mute" class="ghost" disabled>Mute</button>
+        <button id="stop" class="ghost" disabled>End</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Conversation</h2>
+      <div id="transcript" class="transcript"><p class="empty">Your words and the agent's replies appear here, live.</p></div>
+    </section>
+
+    <section class="panel">
+      <h2>Latency per turn <small>you stop talking &rarr; agent starts talking</small></h2>
+      <div class="legend">
+        <span><i class="c-eot"></i>end of turn</span><span><i class="c-llm"></i>LLM first token</span>
+        <span><i class="c-tts"></i>TTS first audio</span>
+      </div>
+      <div id="latency" class="latency"><p class="empty">Talk to the agent to see each turn measured.</p></div>
+    </section>
+  </main>
+
+  <script src="vendor/livekit-client.umd.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
