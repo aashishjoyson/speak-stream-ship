@@ -31,7 +31,7 @@ from livekit.plugins import silero
 
 import providers
 import slow_mode
-from config import ROOT, describe, load_settings
+from config import ROOT, describe, load_settings, with_page_switches
 from latency import LatencyTracker
 from pipeline import PipelineAgent
 from tools.faq import search_faq
@@ -63,6 +63,21 @@ async def lookup_faq(context: RunContext, question: str) -> str:
     return answer
 
 
+WITH_FAQ_TOOL = """
+What you know:
+- ALWAYS use the lookup_faq tool for questions about the event (dates, venue, prizes, food,
+  wifi, registration, rules). Never guess event facts.
+- If the tool says NOT_FOUND, say you are not sure and suggest asking a volunteer.
+- Do not say "let me check" yourself before using the tool; the system handles that.
+"""
+
+WITHOUT_TOOLS = """
+What you know:
+- You have no tools and no event details yet. Never try to call a function or tool.
+- Chat generally, and if asked about the event, say you don't have those details yet.
+"""
+
+
 class Receptionist(PipelineAgent):
     """The default persona. All the streaming / filler behaviour comes from PipelineAgent."""
 
@@ -73,9 +88,13 @@ def build_agent(settings) -> PipelineAgent:
 
         return Barista(instructions=(PROMPTS / "barista.md").read_text("utf-8"), settings=settings)
 
+    # Only tell the LLM about a tool it really has. Mentioning a missing tool makes some models
+    # try to call it anyway, and the provider rejects the reply (no answer at all).
     tools = [lookup_faq] if settings.enable_faq_tool else []
+    instructions = (PROMPTS / "receptionist.md").read_text("utf-8")
+    instructions += WITH_FAQ_TOOL if tools else WITHOUT_TOOLS
     return Receptionist(
-        instructions=(PROMPTS / "receptionist.md").read_text("utf-8"),
+        instructions=instructions,
         settings=settings,
         tools=tools,
     )
@@ -110,7 +129,11 @@ server.setup_fnc = prewarm
 
 @server.rtc_session()
 async def entrypoint(ctx: JobContext) -> None:
-    settings = load_settings()
+    settings = load_settings()  # the defaults from .env
+    # The web page can flip switches for this one conversation: they arrive with the user.
+    await ctx.connect()
+    user = await ctx.wait_for_participant()
+    settings = with_page_switches(settings, user.metadata)
     print(f"\n  >> {describe(settings)}\n")
 
     vad = ctx.proc.userdata["vad"]
