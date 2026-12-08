@@ -17,7 +17,7 @@ def test_defaults_are_the_slow_bot(monkeypatch):
         monkeypatch.delenv(var, raising=False)
     s = config.load_settings()
     assert (s.stream_stt, s.stream_llm, s.stream_tts) == (False, False, False)
-    assert s.persona == "receptionist" and s.llm_provider == "gemini"
+    assert s.persona == "receptionist" and s.llm_provider == "groq"
 
 
 def test_flags_accept_human_words(monkeypatch):

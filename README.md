@@ -13,7 +13,7 @@ your coffee order by voice.
 ```
 
 Built on [LiveKit Agents](https://docs.livekit.io/agents/) (Python), with free API keys:
-Gemini or Groq for the brain, **Deepgram Flux** for the ears, Sarvam (or ElevenLabs / Cartesia / Murf) for the mouth.
+Groq (or Gemini) for the brain, **Deepgram Flux** for the ears, Sarvam (or ElevenLabs / Cartesia / Murf) for the mouth.
 
 ---
 
@@ -65,7 +65,7 @@ uv sync
 copy .env.example .env     # Windows
 cp .env.example .env       # macOS / Linux
 ```
-You need **one LLM key** ([Gemini](https://aistudio.google.com/apikey) or [Groq](https://console.groq.com/keys))
+You need **one LLM key** ([Groq](https://console.groq.com/keys), or [Gemini](https://aistudio.google.com/apikey))
 a **Deepgram key** for the ears ([console.deepgram.com](https://console.deepgram.com), $200 free credit)
 and a **Sarvam key** for the mouth ([dashboard.sarvam.ai](https://dashboard.sarvam.ai)).
 

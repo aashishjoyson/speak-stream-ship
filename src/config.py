@@ -61,7 +61,7 @@ class Settings:
 def load_settings() -> Settings:
     return Settings(
         stt_provider=text("STT_PROVIDER", "deepgram").lower(),
-        llm_provider=text("LLM_PROVIDER", "gemini").lower(),
+        llm_provider=text("LLM_PROVIDER", "groq").lower(),
         tts_provider=text("TTS_PROVIDER", "sarvam").lower(),
         llm_model=text("LLM_MODEL", ""),
         tts_voice=text("TTS_VOICE", ""),

@@ -52,16 +52,16 @@ Open `.env` in your editor and paste keys **without quotes or spaces**.
 
 | Job | Default provider | Get a key | Free? |
 |-----|------------------|-----------|-------|
-| Brain (LLM) | **Gemini** `GOOGLE_API_KEY` | [aistudio.google.com/apikey](https://aistudio.google.com/apikey) → *Create API key* | yes, Google login, no card |
-| Brain (backup) | **Groq** `GROQ_API_KEY` | [console.groq.com/keys](https://console.groq.com/keys) | yes, no card, very fast |
+| Brain (LLM) | **Groq** `GROQ_API_KEY` | [console.groq.com/keys](https://console.groq.com/keys) → *Create API Key* | yes, no card, first word in ~0.2 s |
+| Brain (optional) | **Gemini** `GOOGLE_API_KEY` | [aistudio.google.com/apikey](https://aistudio.google.com/apikey) | yes, Google login, no card |
 | Ears (STT) | **Deepgram Flux** `DEEPGRAM_API_KEY` | [console.deepgram.com](https://console.deepgram.com) → API Keys → Create | $200 free credit, no card |
 | Mouth (TTS) | **Sarvam** `SARVAM_API_KEY` | [dashboard.sarvam.ai](https://dashboard.sarvam.ai) → API keys | free signup credits |
 
 Optional swaps (only if you want to experiment): Sarvam for STT (`STT_PROVIDER=sarvam`), ElevenLabs,
 Cartesia, Murf (TTS free tiers). Change `STT_PROVIDER` / `TTS_PROVIDER` and add the key.
 
-> **Tip:** Gemini's free tier allows only a limited number of requests per minute and per day. If you see
-> `429` or `RESOURCE_EXHAUSTED`, set `LLM_PROVIDER=groq` in `.env`. It takes 10 seconds.
+> **Tip:** every student needs their **own** keys: free limits are per account, so a shared key hits `429`
+> for everyone within minutes. To try Gemini instead, set `LLM_PROVIDER=gemini` and add `GOOGLE_API_KEY`.
 
 ## 4. Choose your LiveKit server
 
