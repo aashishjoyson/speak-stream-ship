@@ -2,6 +2,10 @@
   "event": "VoiceHack 2026 - the AI Club's 24-hour voice agent hackathon",
   "faqs": [
     {
+      "question": "What is VoiceHack about? What is this hackathon?",
+      "answer": "VoiceHack 2026 is the AI Club's 24-hour hackathon where teams of two to four build voice agents: apps you talk to, like a receptionist, a barista or a study buddy. It is free, beginners are welcome, and there are cash prizes."
+    },
+    {
       "question": "When does the hackathon start and end?",
       "answer": "Check-in opens at 9 AM on Saturday the 20th. Hacking starts at 10 AM sharp and ends at 10 AM on Sunday, followed by demos until 1 PM."
     },
