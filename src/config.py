@@ -5,8 +5,9 @@ You should never need to edit this file. Change .env instead and restart the age
 
 from __future__ import annotations
 
+import json
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -87,3 +88,27 @@ def describe(s: Settings) -> str:
         f"preemptive {on(s.preemptive_generation)}  |  faq {on(s.enable_faq_tool)} "
         f"fillers {on(s.enable_fillers)}  |  persona={s.persona}"
     )
+
+
+# Switches the web page may flip for one conversation (no .env edit, no restart needed).
+PAGE_SWITCHES = (
+    "stream_stt",
+    "stream_llm",
+    "stream_tts",
+    "preemptive_generation",
+    "enable_faq_tool",
+    "enable_fillers",
+)
+PERSONAS = ("receptionist", "barista")
+
+
+def with_page_switches(s: Settings, metadata: str | None) -> Settings:
+    """Apply the switches the web page sent in the participant's metadata (JSON)."""
+    try:
+        sent = json.loads(metadata or "{}").get("switches", {})
+    except (ValueError, AttributeError):
+        return s
+    changes = {k: bool(sent[k]) for k in PAGE_SWITCHES if k in sent}
+    if sent.get("persona") in PERSONAS:
+        changes["persona"] = sent["persona"]
+    return replace(s, **changes)

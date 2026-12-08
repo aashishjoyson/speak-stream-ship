@@ -85,6 +85,10 @@ uv run src/agent.py dev        # terminal 1: the agent
 uv run src/server.py           # terminal 2: the web page -> open http://localhost:3000
 ```
 
+**Switches without restarting:** the web page has a *Switches* panel with the same knobs as `.env`
+(streaming, FAQ tool, fillers, persona). Tick them, click **Start talking**, and that conversation uses them.
+`.env` is just the starting point; the terminal prints which switches each conversation got.
+
 No server at all, or the network is fighting you? Talk to it right in the terminal:
 
 ```bash

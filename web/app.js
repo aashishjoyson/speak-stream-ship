@@ -20,7 +20,8 @@ async function start() {
   $("start").disabled = true;
   $("hint").textContent = "Connecting...";
   try {
-    const res = await fetch("/token");
+    lockSwitches(true);
+    const res = await fetch("/token?" + switchQuery());
     if (!res.ok) throw new Error("token server error " + res.status);
     const { url, token } = await res.json();
 
@@ -38,6 +39,7 @@ async function start() {
     $("hint").textContent = explain(err);
     $("start").disabled = false;
     setState("offline");
+    lockSwitches(false);
   }
 }
 
@@ -96,6 +98,7 @@ function wire(room) {
     $("mute").disabled = true;
     $("stop").disabled = true;
     $("hint").textContent = "Call ended. Click start to talk again.";
+    lockSwitches(false);
   });
 }
 
@@ -157,3 +160,35 @@ $("mute").onclick = async () => {
   await room.localParticipant.setMicrophoneEnabled(micOn);
   $("mute").textContent = micOn ? "Mute" : "Unmute";
 };
+
+// ---- Switches: the same knobs as .env, but for one conversation (no restart needed) -------
+const boxes = () => document.querySelectorAll("#switches input[type=checkbox]");
+
+function switchQuery() {
+  const q = new URLSearchParams();
+  boxes().forEach((b) => q.set(b.dataset.k, b.checked ? "1" : "0"));
+  const p = document.querySelector("#switches input[name=persona]:checked");
+  if (p) q.set("persona", p.value);
+  return q.toString();
+}
+
+function showSwitches(s) {
+  boxes().forEach((b) => (b.checked = !!s[b.dataset.k]));
+  document.querySelectorAll("#switches input[name=persona]").forEach((r) => (r.checked = r.value === s.persona));
+}
+
+function lockSwitches(on) {
+  $("switches").classList.toggle("locked", on);
+  $("sw-note").textContent = on ? "End the call to change switches." : "Used the next time you click Start talking.";
+}
+
+async function loadDefaults() {
+  try {
+    showSwitches(await (await fetch("/settings")).json());
+  } catch (err) {
+    console.warn("could not read .env defaults", err);
+  }
+}
+
+$("sw-reset").onclick = loadDefaults;
+loadDefaults();

@@ -50,6 +50,18 @@ h2 small { text-transform: none; letter-spacing: 0; font-weight: 400; margin-lef
 .row .total { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
 .good { color: #6fdc8c; } .ok { color: var(--amber); } .bad { color: var(--red); }
 
+.switches { margin-top: 26px; width: 100%; max-width: 440px; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: rgba(19,22,29,.7); font-size: 13px; }
+.sw-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; color: var(--muted); text-transform: uppercase; letter-spacing: .8px; font-size: 11px; font-weight: 600; }
+.sw-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 6px 0; border-top: 1px solid var(--line); }
+.sw-group em { font-style: normal; color: var(--muted); font-size: 11px; min-width: 64px; }
+.sw-group em + label { margin-left: 0; }
+.sw-group label { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); cursor: pointer; user-select: none; }
+.sw-group label:has(input:checked) { border-color: var(--blue); background: rgba(15,98,254,.16); color: #a6c8ff; }
+.sw-group input { accent-color: var(--blue); margin: 0; }
+.switches.locked { opacity: .55; pointer-events: none; }
+.sw-note { margin: 8px 0 0; color: var(--muted); font-size: 12px; }
+button.link { border: 0; padding: 0; background: none; color: #78a9ff; font-size: 11px; text-transform: none; letter-spacing: 0; cursor: pointer; }
+
 @media (max-width: 860px) {
   main { grid-template-columns: 1fr; padding: 16px; }
   .stage { grid-row: auto; min-height: 380px; }

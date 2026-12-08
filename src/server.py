@@ -7,6 +7,7 @@ API secret, and secrets must never live in browser code, so a tiny server signs 
 
 from __future__ import annotations
 
+import json
 import os
 import secrets
 import sys
@@ -14,9 +15,10 @@ import warnings
 from pathlib import Path
 
 from aiohttp import web
+from dotenv import load_dotenv
 from livekit import api
 
-import config  # noqa: F401  (loads .env)
+import config  # loads .env
 
 # the local dev secret is literally "secret"; that is fine on your own laptop
 warnings.filterwarnings("ignore", message=".*HMAC key.*")
@@ -31,14 +33,29 @@ async def token(request: web.Request) -> web.Response:
     secret = os.getenv("LIVEKIT_API_SECRET", "secret")
     room = f"workshop-{secrets.token_hex(3)}"  # a fresh room = a fresh conversation
     identity = f"student-{secrets.token_hex(2)}"
+    # The switches chosen on the page ride along in the ticket; the agent reads them on join.
+    q = request.query
+    switches = {k: q[k] == "1" for k in config.PAGE_SWITCHES if k in q}
+    if q.get("persona") in config.PERSONAS:
+        switches["persona"] = q["persona"]
     jwt = (
         api.AccessToken(key, secret)
         .with_identity(identity)
         .with_name("You")
+        .with_metadata(json.dumps({"switches": switches}))
         .with_grants(api.VideoGrants(room_join=True, room=room))
         .to_jwt()
     )
     return web.json_response({"url": url, "token": jwt, "room": room})
+
+
+async def defaults(request: web.Request) -> web.Response:
+    """The switches as .env sets them right now, so the page starts from your .env."""
+    load_dotenv(config.ROOT / ".env", override=True)
+    s = config.load_settings()
+    body = {k: getattr(s, k) for k in config.PAGE_SWITCHES}
+    body["persona"] = s.persona
+    return web.json_response(body)
 
 
 async def index(request: web.Request) -> web.FileResponse:
@@ -49,6 +66,7 @@ def main() -> None:
     app = web.Application()
     app.router.add_get("/", index)
     app.router.add_get("/token", token)
+    app.router.add_get("/settings", defaults)
     app.router.add_static("/", WEB_DIR)
     print(f"\n  Open http://localhost:{PORT} in Chrome or Edge and click 'Start talking'.\n")
     try:

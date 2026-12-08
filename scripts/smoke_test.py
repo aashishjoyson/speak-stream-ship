@@ -56,6 +56,8 @@ async def main(questions: list[str]) -> int:
     token = (
         api.AccessToken(os.getenv("LIVEKIT_API_KEY", "devkey"), os.getenv("LIVEKIT_API_SECRET", "secret"))
         .with_identity("smoke-tester")
+        # optional: the same switches the web page sends, e.g. SMOKE_SWITCHES='{"stream_llm": true}'
+        .with_metadata(json.dumps({"switches": json.loads(os.getenv("SMOKE_SWITCHES", "{}"))}))
         .with_grants(api.VideoGrants(room_join=True, room=f"smoke-{secrets.token_hex(3)}"))
         .to_jwt()
     )

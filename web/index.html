@@ -22,6 +22,22 @@
         <button id="mute" class="ghost" disabled>Mute</button>
         <button id="stop" class="ghost" disabled>End</button>
       </div>
+      <div id="switches" class="switches" aria-label="Workshop switches">
+        <div class="sw-head"><span>Switches</span><button id="sw-reset" class="link" type="button">reset to .env</button></div>
+        <div class="sw-group"><em>02 Stream</em>
+          <label><input type="checkbox" data-k="stream_llm" />LLM</label>
+          <label><input type="checkbox" data-k="stream_tts" />TTS</label>
+          <label><input type="checkbox" data-k="stream_stt" />STT</label>
+          <label><input type="checkbox" data-k="preemptive_generation" />Preemptive</label>
+        </div>
+        <div class="sw-group"><em>03 Tools</em><label><input type="checkbox" data-k="enable_faq_tool" />FAQ tool</label>
+          <em>04</em><label><input type="checkbox" data-k="enable_fillers" />Fillers</label></div>
+        <div class="sw-group"><em>05 Persona</em>
+          <label><input type="radio" name="persona" value="receptionist" />Receptionist</label>
+          <label><input type="radio" name="persona" value="barista" />Barista</label>
+        </div>
+        <p id="sw-note" class="sw-note">Used the next time you click Start talking.</p>
+      </div>
     </section>
 
     <section class="panel">
