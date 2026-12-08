@@ -35,7 +35,7 @@ TTS_CHOICES = ("sarvam", "elevenlabs", "cartesia", "murf")
 
 DEFAULT_LLM_MODEL = {
     "gemini": "gemini-3.5-flash-lite",
-    "groq": "llama-3.3-70b-versatile",
+    "groq": "openai/gpt-oss-20b",
 }
 
 
@@ -84,7 +84,8 @@ def build_llm(s: Settings):
     model = s.llm_model or DEFAULT_LLM_MODEL[s.llm_provider]
     if s.llm_provider == "gemini":
         return google.LLM(model=model, api_key=key, temperature=0.6)
-    return groq.LLM(model=model, api_key=key, temperature=0.6)
+    # gpt-oss is a reasoning model: "low" keeps its hidden thinking short, so the first word comes fast.
+    return groq.LLM(model=model, api_key=key, temperature=0.6, reasoning_effort="low")
 
 
 def build_tts(s: Settings):

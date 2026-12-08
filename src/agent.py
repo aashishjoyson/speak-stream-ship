@@ -95,6 +95,11 @@ GREETINGS = {
 server = AgentServer()
 
 
+def is_local_server() -> bool:
+    url = os.getenv("LIVEKIT_URL", "")
+    return "localhost" in url or "127.0.0.1" in url
+
+
 def prewarm(proc: JobProcess) -> None:
     """Load the VAD model once per process, before any call arrives (saves ~1 s per call)."""
     proc.userdata["vad"] = silero.VAD.load()
@@ -117,14 +122,22 @@ async def entrypoint(ctx: JobContext) -> None:
     # (it listens to your words, not only the silence). Otherwise VAD's silence timer decides.
     turn_detection = "stt" if providers.stt_does_turn_detection(settings, settings.stream_stt) else "vad"
 
+    turn_handling = {
+        "turn_detection": turn_detection,
+        # CHALLENGE 02: start thinking before we are 100% sure the user finished speaking
+        "preemptive_generation": {"enabled": settings.preemptive_generation},
+    }
+    if is_local_server():
+        # "Adaptive" interruption (telling a real interruption from an "mm-hmm") is a model hosted
+        # on LiveKit Cloud. On a local server we use plain VAD: if you talk, the agent stops.
+        turn_handling["interruption"] = {"mode": "vad"}
+
     session = AgentSession(
-        turn_detection=turn_detection,
         vad=vad,  # "is someone speaking right now?" - runs locally, ~1 ms per 30 ms of audio
         stt=stt,
         llm=providers.build_llm(settings),
         tts=providers.build_tts(settings),
-        # CHALLENGE 02: start thinking before we are 100% sure the user finished speaking
-        preemptive_generation=settings.preemptive_generation,
+        turn_handling=turn_handling,
     )
 
     room = ctx.room if ctx.room and ctx.room.name else None

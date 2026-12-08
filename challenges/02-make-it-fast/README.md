@@ -42,7 +42,7 @@ to really see LLM and TTS streaming pay off.
 - **Prompt caching:** providers cache the start of a prompt they've seen before, so keep the system prompt
   identical between turns and put changing stuff at the end. The LLM metrics report `prompt_cached_tokens`.
 - **Shorter replies:** the prompt says "one or two sentences". Fewer tokens means faster TTS too.
-- **Smaller / faster models:** Flash-Lite and Groq-hosted Llama exist for exactly this.
+- **Smaller / faster models:** Flash-Lite and Groq-hosted gpt-oss-20b (first token in about 0.1 s) exist for exactly this.
 - **Region:** pick servers close to your users. Every round trip to another continent costs 150–250 ms.
 - **Turn detection models:** a small model that predicts "is the user done?" from the words, not only from silence.
 

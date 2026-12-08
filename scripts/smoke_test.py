@@ -21,6 +21,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
+import numpy as np  # noqa: E402
 from livekit import api, rtc  # noqa: E402
 from livekit.agents import utils  # noqa: E402
 
@@ -36,13 +37,13 @@ FRAME_MS = 20
 async def speak(source: rtc.AudioSource, audio: rtc.AudioFrame) -> None:
     """Push audio in real time (20 ms frames), then 1.5 s of silence so VAD hears us stop."""
     samples = audio.sample_rate * FRAME_MS // 1000
-    data = audio.data
-    for start in range(0, len(data), samples):
-        chunk = data[start : start + samples]
-        if len(chunk) < samples:
-            chunk = list(chunk) + [0] * (samples - len(chunk))
+    pcm = np.frombuffer(audio.data, dtype=np.int16)
+    if audio.num_channels > 1:
+        pcm = pcm.reshape(-1, audio.num_channels)[:, 0]
+    pcm = np.pad(pcm, (0, (-len(pcm)) % samples))  # a whole number of 20 ms frames
+    for start in range(0, len(pcm), samples):
         frame = rtc.AudioFrame.create(audio.sample_rate, 1, samples)
-        frame.data[:] = chunk
+        np.frombuffer(frame.data, dtype=np.int16)[:] = pcm[start : start + samples]
         await source.capture_frame(frame)
     silence = rtc.AudioFrame.create(audio.sample_rate, 1, samples)
     for _ in range(1500 // FRAME_MS):

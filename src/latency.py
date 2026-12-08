@@ -68,8 +68,8 @@ class LatencyTracker:
             "total": total,
             "mode": self.mode,
         }
-        if total is None and row["llm_ttft"] is None:
-            return  # e.g. the greeting: nobody spoke before it
+        if total is None:
+            return  # e.g. the greeting: nobody spoke before it, so there is no "you stopped -> it spoke"
         self.turn += 1
         row["turn"] = self.turn
         print(
