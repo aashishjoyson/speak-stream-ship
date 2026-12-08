@@ -46,6 +46,8 @@ async def token(request: web.Request) -> web.Response:
         .with_grants(api.VideoGrants(room_join=True, room=room))
         .to_jwt()
     )
+    on = [k for k, v in switches.items() if v is True] + [f"persona={switches.get('persona', '-')}"]
+    print(f"  new conversation {room}: switches ON -> {', '.join(on)}", flush=True)
     return web.json_response({"url": url, "token": jwt, "room": room})
 
 
@@ -62,8 +64,16 @@ async def index(request: web.Request) -> web.FileResponse:
     return web.FileResponse(WEB_DIR / "index.html")
 
 
+@web.middleware
+async def no_cache(request: web.Request, handler):
+    """Always send the latest page files, so a stale app.js never hides a change."""
+    response = await handler(request)
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
 def main() -> None:
-    app = web.Application()
+    app = web.Application(middlewares=[no_cache])
     app.router.add_get("/", index)
     app.router.add_get("/token", token)
     app.router.add_get("/settings", defaults)
